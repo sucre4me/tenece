@@ -46,7 +46,7 @@
 
         cdroms:
           - device_node: "sata(0:0)"
-            iso_media_path: "[{{ datastore }}] rhel-9.7-x86_64-dvd.iso"
+            iso_media_path: "[{{ datastore }}] rhel-9.9-x86_64-dvd.iso"
             connect_at_power_on: true
           - device_node: "sata(0:1)"
             iso_media_path: "[{{ datastore }}] oemdrv.iso"
