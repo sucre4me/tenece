@@ -7,7 +7,7 @@
   tasks:
     - name: Create a new local user
       ansible.windows.win_user:
-        name: "pencom_admin"
+        name: "fidelity_admin"
         password: "Oyin@abc123!"
         state: present
         groups:
