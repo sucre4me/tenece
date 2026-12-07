@@ -1,5 +1,5 @@
 ---
-- name: Create VM directly on ESXi host
+- name: Create and Auto-Install RHEL 9 VM via Kickstart
   hosts: localhost
   gather_facts: false
   collections:
@@ -11,17 +11,16 @@
     vm_name: "rhel9-auto-vm"
 
   tasks:
-    - name: Create VM from ISO in datastore1
+    - name: Create VM with RHEL 9 DVD ISO and Kickstart OEMDRV ISO
       vmware.vmware.vm:
         validate_certs: false
-        allow_power_cycling: true
 
-        # Required to satisfy version 2.7.0 for standalone ESXi
+        # Standalone ESXi placement settings
         datacenter: "ha-datacenter"
         folder: "/ha-datacenter/vm"
         resource_pool: "Resources"
         datastore: "{{ datastore }}"
-        
+
         name: "{{ vm_name }}"
         state: present
         guest_id: rhel9_64Guest
@@ -47,8 +46,10 @@
 
         cdroms:
           - device_node: "sata(0:0)"
-            iso_media_path: "[{{ datastore }}] rhel-9.7-x86_64-boot.iso"
-            connected: true
+            iso_media_path: "[{{ datastore }}] rhel-9.7-x86_64-dvd.iso"
+            connect_at_power_on: true
+          - device_node: "sata(0:1)"
+            iso_media_path: "[{{ datastore }}] oemdrv.iso"
             connect_at_power_on: true
 
         network_adapters:
@@ -57,11 +58,11 @@
 
       delegate_to: localhost
 
-    - name: Restart or power on the VM to boot from ISO
+    - name: Power on the VM to begin unattended Kickstart install
       vmware.vmware.vm_powerstate:
         validate_certs: false
         datacenter: "ha-datacenter"
         folder: "/ha-datacenter/vm"
         name: "{{ vm_name }}"
-        state: restarted
+        state: powered-on
       delegate_to: localhost
