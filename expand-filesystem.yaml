@@ -5,8 +5,7 @@
   gather_facts: false
   tasks:
     - name: Increase /dev/rhel/lv_test by 1G and resize XFS filesystem
-      community.general.lvol:
-        vg: rhel
-        lv: lv_test
-        size: +1g
-        resizefs: true
+      ansible.builtin.command:
+        cmd: lvextend -r -L +1G /dev/rhel/lv_test
+      register: lvextend_out
+      changed_when: "'successfully resized' in lvextend_out.stdout"
