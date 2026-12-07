@@ -1,38 +1,36 @@
+---
 - name: Create VM directly on ESXi host
   hosts: localhost
-  gather_facts: no
+  gather_facts: false
   collections:
     - vmware.vmware
 
   vars:
-    esxi_ip: "192.168.9.7"
     datastore: "datastore1"
     network_name: "VM Network"
-    vm_name: "rhel8-auto-vm"
+    vm_name: "rhel9-auto-vm"
 
   tasks:
     - name: Create VM from ISO in datastore1
       vmware.vmware.vm:
-        hostname: "{{ esxi_ip }}"
-        username: "root"
-        password: "{{ lookup('env','VMWARE_PASSWORD') }}"
         validate_certs: false
+        allow_power_cycling: true
 
         # Required to satisfy version 2.7.0 for standalone ESXi
         datacenter: "ha-datacenter"
         folder: "/ha-datacenter/vm"
-        resource_pool: "Resources"    # Added: Default pool for standalone ESXi
+        resource_pool: "Resources"
         datastore: "{{ datastore }}"
         
         name: "{{ vm_name }}"
         state: present
-        guest_id: rhel8_64Guest
+        guest_id: rhel9_64Guest
 
         disks:
           - device_node: "scsi(0:0)"
             datastore: "{{ datastore }}"
             provisioning: thin
-            size: "40gb"
+            size: "25gb"
 
         cpu:
           cores: 2
@@ -49,10 +47,21 @@
 
         cdroms:
           - device_node: "sata(0:0)"
-            iso_media_path: "[{{ datastore }}] rhel-8.10-x86_64-dvd.iso"
+            iso_media_path: "[{{ datastore }}] rhel-9.7-x86_64-boot.iso"
+            connected: true
+            connect_at_power_on: true
 
         network_adapters:
           - network: "{{ network_name }}"
             adapter_type: vmxnet3
 
+      delegate_to: localhost
+
+    - name: Restart or power on the VM to boot from ISO
+      vmware.vmware.vm_powerstate:
+        validate_certs: false
+        datacenter: "ha-datacenter"
+        folder: "/ha-datacenter/vm"
+        name: "{{ vm_name }}"
+        state: restarted
       delegate_to: localhost
