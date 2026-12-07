@@ -14,7 +14,6 @@
     - name: Create VM from ISO in datastore1
       vmware.vmware.vm:
         validate_certs: false
-        allow_power_cycling: true
 
         # Required to satisfy version 2.7.0 for standalone ESXi
         datacenter: "ha-datacenter"
@@ -56,11 +55,11 @@
 
       delegate_to: localhost
 
-    - name: Restart or power on the VM to boot from ISO
+    - name: Power on the VM
       vmware.vmware.vm_powerstate:
         validate_certs: false
         datacenter: "ha-datacenter"
         folder: "/ha-datacenter/vm"
         name: "{{ vm_name }}"
-        state: restarted
+        state: powered-on
       delegate_to: localhost
