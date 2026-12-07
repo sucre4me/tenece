@@ -8,15 +8,16 @@
     - name: Create a new local user
       ansible.windows.win_user:
         name: "fidelity_admin"
-        password: "Oyin@abc123!"
+        password: "{{ admin_password }}"
         state: present
         groups:
           - Users
         password_never_expires: true
+      no_log: true
 
     - name: Add user to Administrators group
       ansible.windows.win_group_membership:
         name: Administrators
         members:
-          - pencom_admin
+          - fidelity_admin
         state: present
