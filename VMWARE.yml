@@ -23,6 +23,7 @@
         
         name: "{{ vm_name }}"
         state: present
+        power_state: poweredon
         guest_id: rhel9_64Guest
 
         disks:
