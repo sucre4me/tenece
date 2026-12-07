@@ -23,7 +23,6 @@
         
         name: "{{ vm_name }}"
         state: present
-        power_state: poweredon
         guest_id: rhel9_64Guest
 
         disks:
@@ -53,4 +52,13 @@
           - network: "{{ network_name }}"
             adapter_type: vmxnet3
 
+      delegate_to: localhost
+
+    - name: Power on the VM
+      vmware.vmware.vm_powerstate:
+        validate_certs: false
+        datacenter: "ha-datacenter"
+        folder: "/ha-datacenter/vm"
+        name: "{{ vm_name }}"
+        state: powered-on
       delegate_to: localhost
