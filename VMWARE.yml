@@ -14,6 +14,7 @@
     - name: Create VM from ISO in datastore1
       vmware.vmware.vm:
         validate_certs: false
+        allow_power_cycling: true
 
         # Required to satisfy version 2.7.0 for standalone ESXi
         datacenter: "ha-datacenter"
@@ -47,6 +48,8 @@
         cdroms:
           - device_node: "sata(0:0)"
             iso_media_path: "[{{ datastore }}] rhel-9.7-x86_64-boot.iso"
+            connected: true
+            connect_at_power_on: true
 
         network_adapters:
           - network: "{{ network_name }}"
@@ -54,11 +57,11 @@
 
       delegate_to: localhost
 
-    - name: Power on the VM
+    - name: Restart or power on the VM to boot from ISO
       vmware.vmware.vm_powerstate:
         validate_certs: false
         datacenter: "ha-datacenter"
         folder: "/ha-datacenter/vm"
         name: "{{ vm_name }}"
-        state: powered-on
+        state: restarted
       delegate_to: localhost
