@@ -48,7 +48,6 @@
         cdroms:
           - device_node: "sata(0:0)"
             iso_media_path: "[{{ datastore }}] rhel-9.7-x86_64-boot.iso"
-            connected: true
             connect_at_power_on: true
 
         network_adapters:
