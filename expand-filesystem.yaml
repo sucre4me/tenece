@@ -1,0 +1,12 @@
+---
+- name: Extend /core-banking Logical Volume by 1G
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Increase /dev/rhel/lv_test by 1G and resize XFS filesystem
+      community.general.lvol:
+        vg: rhel
+        lv: lv_test
+        size: +1g
+        resizefs: true
